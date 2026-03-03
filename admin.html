@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel - K Finder</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#ff512f,#dd2476);
+  color:white;
+  text-align:center;
+}
+
+header{
+  padding:20px;
+  font-size:28px;
+  font-weight:bold;
+}
+
+.container{
+  width:90%;
+  max-width:600px;
+  margin:auto;
+}
+
+.card{
+  background:white;
+  color:black;
+  padding:20px;
+  border-radius:15px;
+  margin:20px 0;
+}
+
+input,button{
+  width:90%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:8px;
+  border:none;
+  font-size:15px;
+}
+
+button{
+  background:#4CAF50;
+  color:white;
+  cursor:pointer;
+}
+
+.deleteBtn{
+  background:red;
+}
+</style>
+</head>
+
+<body>
+
+<header>Admin Panel</header>
+
+<div class="container">
+
+<div class="card">
+
+<input type="text" id="state" placeholder="State">
+<input type="text" id="district" placeholder="District">
+<input type="text" id="category" placeholder="Category">
+<input type="text" id="business" placeholder="Business Name - Number">
+
+<button onclick="addBusiness()">Add Business</button>
+
+</div>
+
+<div id="list"></div>
+
+<br>
+<button onclick="goBack()">Back to App</button>
+
+</div>
+
+<script>
+
+let data = JSON.parse(localStorage.getItem("kFinderData")) || {states:{}};
+
+function save(){
+  localStorage.setItem("kFinderData", JSON.stringify(data));
+}
+
+function addBusiness(){
+  let state=document.getElementById("state").value.trim();
+  let district=document.getElementById("district").value.trim();
+  let category=document.getElementById("category").value.trim();
+  let business=document.getElementById("business").value.trim();
+
+  if(!state || !district || !category || !business){
+    alert("Fill all fields");
+    return;
+  }
+
+  if(!data.states[state]) data.states[state]={};
+  if(!data.states[state][district]) data.states[state][district]={};
+  if(!data.states[state][district][category]) data.states[state][district][category]=[];
+
+  data.states[state][district][category].push(business);
+
+  save();
+  alert("Added Successfully");
+
+  document.getElementById("business").value="";
+  showList();
+}
+
+function showList(){
+  let list=document.getElementById("list");
+  list.innerHTML="";
+
+  for(let state in data.states){
+    for(let district in data.states[state]){
+      for(let category in data.states[state][district]){
+        data.states[state][district][category].forEach((b,index)=>{
+          list.innerHTML+=`
+            <div class="card">
+              <b>${b}</b><br>
+              ${state} • ${district} • ${category}<br>
+              <button class="deleteBtn" onclick="deleteBusiness('${state}','${district}','${category}',${index})">Delete</button>
+            </div>
+          `;
+        });
+      }
+    }
+  }
+}
+
+function deleteBusiness(state,district,category,index){
+  data.states[state][district][category].splice(index,1);
+  save();
+  showList();
+}
+
+function goBack(){
+  window.location.href="index.html";
+}
+
+showList();
+
+</script>
+
+</body>
+</html>
